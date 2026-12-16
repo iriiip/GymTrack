@@ -4,6 +4,7 @@ import com.gymtrack.api.model.Routine;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public record RoutineResponse(
@@ -16,12 +17,17 @@ public record RoutineResponse(
         Instant updatedAt
 ) {
     public static RoutineResponse fromEntity(Routine routine) {
+        // Se descartan ids nulos (y se tolera una lista nula) para evitar NullPointerException
+        List<UUID> exerciseIds = routine.getExerciseIds() == null
+                ? List.of()
+                : routine.getExerciseIds().stream().filter(Objects::nonNull).toList();
+
         return new RoutineResponse(
                 routine.getId(),
                 routine.getUserId(),
                 routine.getName(),
                 routine.getDescription(),
-                List.copyOf(routine.getExerciseIds()),
+                exerciseIds,
                 routine.getCreatedAt(),
                 routine.getUpdatedAt()
         );
