@@ -38,6 +38,10 @@ public class RoutineService {
         }
         checkNoDuplicates(request.exerciseIds());
 
+        // TODO: validar que todos los exerciseIds existen en la tabla exercises
+//  (lanzar ResourceNotFoundException si alguno no existe) cuando esté ExerciseRepository.
+//  Usar exerciseRepository.findAllById(ids) y comparar tamaños.
+
         Routine routine = new Routine();
         routine.setId(request.id());
         routine.setUserId(request.userId());
@@ -67,6 +71,8 @@ public class RoutineService {
     public RoutineResponse updateRoutine(UUID id, @Valid RoutineUpdateRequest request) {
         Routine routine = findActive(id);
         checkNoDuplicates(request.exerciseIds());
+
+        // TODO: validar también aquí que los exerciseIds existen (ver TODO de createRoutine).
 
         routine.setName(request.name().trim());
         routine.setDescription(request.description());
