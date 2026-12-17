@@ -1,4 +1,4 @@
-package com.gymtrack.api.dto.workout_session;
+package com.gymtrack.api.dto.workoutSession;
 
 import com.gymtrack.api.model.WorkoutSession;
 
