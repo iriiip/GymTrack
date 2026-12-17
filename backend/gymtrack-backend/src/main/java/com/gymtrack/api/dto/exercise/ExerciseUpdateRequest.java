@@ -1,10 +1,7 @@
 package com.gymtrack.api.dto.exercise;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-
-import java.math.BigDecimal;
 
 public record ExerciseUpdateRequest(
     @NotBlank (message = "El nombre del ejercicio es obligatorio")

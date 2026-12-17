@@ -4,16 +4,12 @@ package com.gymtrack.api.controller;
 import com.gymtrack.api.dto.exercise.ExerciseCreateRequest;
 import com.gymtrack.api.dto.exercise.ExerciseResponse;
 import com.gymtrack.api.dto.exercise.ExerciseUpdateRequest;
-import com.gymtrack.api.dto.user.UserCreateRequest;
-import com.gymtrack.api.dto.user.UserResponse;
-import com.gymtrack.api.dto.user.UserUpdateRequest;
 import com.gymtrack.api.service.ExerciseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

@@ -18,7 +18,7 @@ public record ExerciseCreateRequest (
         String name,
 
         @NotBlank(message = "El grupo muscular es obligatorio")
-        @Size(max = 150, message = "El grupo muscular los 60 caracteres")
+        @Size(max = 150, message = "El grupo muscular no puede superar los 150 caracteres")
         String muscleGroup,
 
         String description,

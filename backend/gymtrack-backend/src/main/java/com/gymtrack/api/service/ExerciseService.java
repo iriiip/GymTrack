@@ -4,7 +4,6 @@ package com.gymtrack.api.service;
 import com.gymtrack.api.dto.exercise.ExerciseCreateRequest;
 import com.gymtrack.api.dto.exercise.ExerciseResponse;
 import com.gymtrack.api.dto.exercise.ExerciseUpdateRequest;
-import com.gymtrack.api.dto.user.UserResponse;
 import com.gymtrack.api.exception.ConflictException;
 import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.Exercise;
