@@ -70,6 +70,14 @@ public class ExerciseService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<ExerciseResponse> getExercisesByUser(UUID userId) {
+        return exerciseRepository.findByUserIdIsNullAndDeletedAtIsNullOrUserIdAndDeletedAtIsNullOrderByNameAsc(userId)
+                .stream()
+                .map(ExerciseResponse::fromEntity)
+                .toList();
+    }
+
     @Transactional
     public ExerciseResponse updateExercise(UUID id, ExerciseUpdateRequest request) {
         Exercise exercise = exerciseRepository.findByIdAndDeletedAtIsNull(id)

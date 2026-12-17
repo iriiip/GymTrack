@@ -45,6 +45,12 @@ public class ExerciseController {
         return ResponseEntity.ok(exerciseService.getAllExercises());
     }
 
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Listar ejercicios disponibles para un usuario (catálogo oficial + propios)")
+    public ResponseEntity<List<ExerciseResponse>> getExercisesByUser(@PathVariable UUID userId) {
+        return ResponseEntity.ok(exerciseService.getExercisesByUser(userId));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Actualizar un ejercicio personalizado")
     public ResponseEntity<ExerciseResponse> updateExercise(

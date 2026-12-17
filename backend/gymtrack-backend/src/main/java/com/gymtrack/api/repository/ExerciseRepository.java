@@ -15,5 +15,9 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID> {
     // Lista todos los ejercicios activos (tanto oficiales como de usuarios)
     List<Exercise> findByDeletedAtIsNullOrderByNameAsc();
 
+    // Para listar catálogo oficial + ejercicios propios de un usuario
+    List<Exercise> findByUserIdIsNullAndDeletedAtIsNullOrUserIdAndDeletedAtIsNullOrderByNameAsc(UUID userId);
+
+
     boolean existsByNameIgnoreCaseAndUserIdAndDeletedAtIsNull(String name, UUID id);
 }
