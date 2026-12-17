@@ -1,8 +1,8 @@
 package com.gymtrack.api.controller;
 
-import com.gymtrack.api.dto.workout_session.WorkoutSessionCreateRequest;
-import com.gymtrack.api.dto.workout_session.WorkoutSessionResponse;
-import com.gymtrack.api.dto.workout_session.WorkoutSessionUpdateRequest;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionCreateRequest;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionResponse;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionUpdateRequest;
 import com.gymtrack.api.service.WorkoutSessionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

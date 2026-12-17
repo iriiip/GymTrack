@@ -1,8 +1,8 @@
 package com.gymtrack.api.service;
 
-import com.gymtrack.api.dto.workout_session.WorkoutSessionResponse;
-import com.gymtrack.api.dto.workout_session.WorkoutSessionUpdateRequest;
-import com.gymtrack.api.dto.workout_session.WorkoutSessionCreateRequest;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionResponse;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionUpdateRequest;
+import com.gymtrack.api.dto.workoutSession.WorkoutSessionCreateRequest;
 import com.gymtrack.api.exception.ConflictException;
 import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.Routine;
@@ -83,6 +83,10 @@ public class WorkoutSessionService {
         WorkoutSession session = findSession(id);
         if (session.getFinishedAt() != null) {
             throw new ConflictException("La sesión ya está finalizada: " + id);
+        }
+        Instant now = Instant.now();
+        if (now.isBefore(session.getStartedAt())){
+            throw new IllegalArgumentException("La session no puede finalizar antes de su inicio: " + id);
         }
         session.setFinishedAt(Instant.now());
         return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
