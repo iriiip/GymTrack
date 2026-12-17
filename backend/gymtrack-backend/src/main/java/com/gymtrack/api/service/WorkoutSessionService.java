@@ -86,9 +86,9 @@ public class WorkoutSessionService {
         }
         Instant now = Instant.now();
         if (now.isBefore(session.getStartedAt())){
-            throw new IllegalArgumentException("La session no puede finalizar antes de su inicio: " + id);
+            throw new ConflictException("La session no puede finalizar antes de su inicio: " + id);
         }
-        session.setFinishedAt(Instant.now());
+        session.setFinishedAt(now);
         return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
     }
 
