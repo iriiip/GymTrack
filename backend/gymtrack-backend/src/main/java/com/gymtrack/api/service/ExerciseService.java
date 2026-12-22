@@ -9,6 +9,7 @@ import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.Exercise;
 import com.gymtrack.api.repository.ExerciseRepository;
 import com.gymtrack.api.repository.UserRepository;
+import com.gymtrack.api.security.SecurityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,9 @@ public class ExerciseService {
 
     @Transactional
     public ExerciseResponse createExercise (ExerciseCreateRequest request) {
+        // Solo se pueden crear ejercicios propios (el catálogo oficial no lo crean los usuarios)
+        SecurityUtils.requireOwner(request.userId());
+
         if (request.userId() != null && !userRepository.existsById(request.userId())) {
             throw new ResourceNotFoundException("Usuario no encontrado con id: "+request.userId());
         }
@@ -59,19 +63,22 @@ public class ExerciseService {
     public ExerciseResponse getExerciseById(UUID id) {
         Exercise exercise = exerciseRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ejercicio no encontrado con id: " + id));
+        // El catálogo oficial lo ve cualquiera; los personalizados, solo su dueño
+        if (exercise.getUserId() != null) {
+            SecurityUtils.requireOwner(exercise.getUserId());
+        }
         return ExerciseResponse.fromEntity(exercise);
     }
 
     @Transactional(readOnly = true)
     public List<ExerciseResponse> getAllExercises() {
-        return exerciseRepository.findByDeletedAtIsNullOrderByNameAsc()
-                .stream()
-                .map(ExerciseResponse::fromEntity)
-                .toList();
+        // Catálogo oficial + ejercicios del usuario autenticado (no los de otros usuarios)
+        return getExercisesByUser(SecurityUtils.currentUserId());
     }
 
     @Transactional(readOnly = true)
     public List<ExerciseResponse> getExercisesByUser(UUID userId) {
+        SecurityUtils.requireOwner(userId);
         return exerciseRepository.findByUserIdIsNullAndDeletedAtIsNullOrUserIdAndDeletedAtIsNullOrderByNameAsc(userId)
                 .stream()
                 .map(ExerciseResponse::fromEntity)
@@ -86,11 +93,12 @@ public class ExerciseService {
         if (exercise.getUserId() == null) {
             throw new ConflictException("No se puede modificar un ejercicio del catálogo oficial");
         }
+        SecurityUtils.requireOwner(exercise.getUserId());
 
         String normalizedName = request.name().trim();
 
         if (!exercise.getName().equalsIgnoreCase(normalizedName)
-        && exerciseRepository.existsByNameIgnoreCaseAndUserIdAndDeletedAtIsNull(normalizedName, exercise.getUserId())) {
+                && exerciseRepository.existsByNameIgnoreCaseAndUserIdAndDeletedAtIsNull(normalizedName, exercise.getUserId())) {
             throw new ConflictException("Ya existe otro ejercicio activo con el nombre: " +normalizedName);
         }
 
@@ -110,6 +118,7 @@ public class ExerciseService {
         if (exercise.getUserId() == null) {
             throw new ConflictException("No se puede eliminar un ejercicio del catálogo oficial");
         }
+        SecurityUtils.requireOwner(exercise.getUserId());
 
         exercise.setDeletedAt(Instant.now());
         exerciseRepository.save(exercise);
