@@ -7,6 +7,7 @@ import com.gymtrack.api.exception.ConflictException;
 import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.User;
 import com.gymtrack.api.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +17,11 @@ import java.util.UUID;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -37,7 +40,7 @@ public class UserService {
         user.setId(request.id());
         user.setEmail(normalizedEmail);
         // TODO: reemplazar por passwordEncoder.encode(request.password())
-        user.setPassword(request.password());
+        user.setPassword(passwordEncoder.encode(request.password()));
         user.setName(request.name().trim());
         user.setWeight(request.weight());
         user.setHeight(request.height());
