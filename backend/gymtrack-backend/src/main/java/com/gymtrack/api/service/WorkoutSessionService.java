@@ -10,6 +10,7 @@ import com.gymtrack.api.model.WorkoutSession;
 import com.gymtrack.api.repository.RoutineRepository;
 import com.gymtrack.api.repository.UserRepository;
 import com.gymtrack.api.repository.WorkoutSessionRepository;
+import com.gymtrack.api.security.SecurityUtils;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class WorkoutSessionService {
 
     @Transactional
     public WorkoutSessionResponse createSession(WorkoutSessionCreateRequest request) {
+        SecurityUtils.requireOwner(request.userId());
         if (!userRepository.existsById(request.userId())) {
             throw new ResourceNotFoundException("Usuario no encontrado con id: " + request.userId());
         }
@@ -61,6 +63,7 @@ public class WorkoutSessionService {
 
     @Transactional(readOnly = true)
     public List<WorkoutSessionResponse> getSessionsByUser(UUID userId) {
+        SecurityUtils.requireOwner(userId);
         return sessionRepository.findByUserIdOrderByStartedAtDesc(userId)
                 .stream()
                 .map(WorkoutSessionResponse::fromEntity)
@@ -94,15 +97,16 @@ public class WorkoutSessionService {
     // Borrado real: no hay deleted_at en la tabla. Las series asociadas se borran en cascada.
     @Transactional
     public void deleteSession(UUID id) {
-        if (!sessionRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Sesión no encontrada con id: " + id);
-        }
-        sessionRepository.deleteById(id);
+        WorkoutSession session = findSession(id);
+        sessionRepository.delete(session);
     }
 
+    // Busca la sesión y comprueba que es del usuario autenticado
     private WorkoutSession findSession(UUID id) {
-        return sessionRepository.findById(id)
+        WorkoutSession session = sessionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sesión no encontrada con id: " + id));
+        SecurityUtils.requireOwner(session.getUserId());
+        return session;
     }
 
     private void checkRoutineBelongsToUser(UUID routineId, UUID userId) {
