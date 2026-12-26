@@ -24,12 +24,6 @@ public class RoutineExerciseController {
         this.routineExerciseService = routineExerciseService;
     }
 
-    @GetMapping
-    @Operation(summary = "Get all routine-exercise relations")
-    public List<RoutineExerciseResponse> findAll() {
-        return routineExerciseService.findAll();
-    }
-
     @GetMapping("/routine/{routineId}")
     @Operation(summary = "Get all exercises for a routine ordered by orderIndex")
     public List<RoutineExerciseResponse> findByRoutineId(@PathVariable UUID routineId) {

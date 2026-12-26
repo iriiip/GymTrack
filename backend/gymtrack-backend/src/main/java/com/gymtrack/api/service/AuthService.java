@@ -1,0 +1,40 @@
+package com.gymtrack.api.service;
+
+import com.gymtrack.api.dto.auth.LoginRequest;
+import com.gymtrack.api.dto.auth.LoginResponse;
+import com.gymtrack.api.model.User;
+import com.gymtrack.api.repository.UserRepository;
+import com.gymtrack.api.security.JwtService;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class AuthService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+
+        // Mismo mensaje si falla el email o la contraseña, para no revelar qué emails existen
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadCredentialsException("Email o contraseña incorrectos"));
+
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new BadCredentialsException("Email o contraseña incorrectos");
+        }
+
+        String token = jwtService.generateToken(user.getId());
+        return new LoginResponse(token, "Bearer", jwtService.getExpirationMs() / 1000, user.getId());
+    }
+}
