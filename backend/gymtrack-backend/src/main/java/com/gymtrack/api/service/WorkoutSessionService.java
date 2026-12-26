@@ -49,7 +49,6 @@ public class WorkoutSessionService {
         session.setUserId(request.userId());
         session.setRoutineId(request.routineId());
         session.setStartedAt(request.startedAt());
-        session.setFinishedAt(request.finishedAt());
         session.setNotes(request.notes());
 
         return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
