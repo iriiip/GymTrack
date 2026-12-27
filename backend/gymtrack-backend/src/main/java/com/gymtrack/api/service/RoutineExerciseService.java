@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -56,7 +57,7 @@ public class RoutineExerciseService {
 
     @Transactional
     public RoutineExerciseResponse create(RoutineExerciseCreateRequest request) {
-        checkRoutineOwner(request.routineId());
+        touchRoutine(checkRoutineOwner(request.routineId()));
         checkExerciseAccessible(request.exerciseId());
         RoutineExerciseId id = new RoutineExerciseId(request.routineId(), request.exerciseId());
         if (routineExerciseRepository.existsById(id)) {
@@ -73,7 +74,7 @@ public class RoutineExerciseService {
 
     @Transactional
     public RoutineExerciseResponse update(UUID routineId, UUID exerciseId, RoutineExerciseUpdateRequest request) {
-        checkRoutineOwner(routineId);
+        touchRoutine(checkRoutineOwner(routineId));
         RoutineExerciseId id = new RoutineExerciseId(routineId, exerciseId);
         RoutineExercise entity = routineExerciseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -85,7 +86,7 @@ public class RoutineExerciseService {
 
     @Transactional
     public void delete(UUID routineId, UUID exerciseId) {
-        checkRoutineOwner(routineId);
+        touchRoutine(checkRoutineOwner(routineId));
         RoutineExerciseId id = new RoutineExerciseId(routineId, exerciseId);
         if (!routineExerciseRepository.existsById(id)) {
             throw new ResourceNotFoundException(
@@ -95,10 +96,17 @@ public class RoutineExerciseService {
     }
 
     // La rutina debe existir y ser del usuario autenticado
-    private void checkRoutineOwner(UUID routineId) {
+    private Routine checkRoutineOwner(UUID routineId) {
         Routine routine = routineRepository.findByIdAndDeletedAtIsNull(routineId)
                 .orElseThrow(() -> new ResourceNotFoundException("Rutina no encontrada con id: " + routineId));
         SecurityUtils.requireOwner(routine.getUserId());
+        return routine;
+    }
+
+    // Cambiar sus ejercicios también es cambiar la rutina: sin la fecha nueva no se sincronizaría
+    private void touchRoutine(Routine routine) {
+        routine.setUpdatedAt(Instant.now());
+        routineRepository.save(routine);
     }
 
     // El ejercicio debe existir y ser del catálogo oficial o del usuario autenticado

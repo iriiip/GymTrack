@@ -1,0 +1,18 @@
+package com.gymtrack.api.dto.sync;
+
+import jakarta.validation.constraints.NotNull;
+
+import java.time.Instant;
+import java.util.UUID;
+
+// Un dato que se borró en la app mientras estaba sin conexión
+public record SyncDeletion(
+        @NotNull(message = "El tipo es obligatorio")
+        SyncEntity type,
+
+        @NotNull(message = "El id es obligatorio")
+        UUID id,
+
+        // updatedAt que tenía el dato cuando la app lo recibió
+        Instant baseUpdatedAt
+) {}

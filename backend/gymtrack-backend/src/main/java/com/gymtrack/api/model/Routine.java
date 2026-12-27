@@ -4,6 +4,7 @@ package com.gymtrack.api.model;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -40,14 +41,15 @@ public class Routine {
 
     @PrePersist
     protected void onCreate() {
-        Instant now = Instant.now();
+        // PostgreSQL guarda microsegundos: se recorta para que Java y la tabla tengan la misma fecha
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         if (this.createdAt == null) this.createdAt = now;
         if (this.updatedAt == null) this.updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = Instant.now();
+        this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public UUID getId() {

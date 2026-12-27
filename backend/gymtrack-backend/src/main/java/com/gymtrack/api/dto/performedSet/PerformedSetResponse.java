@@ -1,8 +1,9 @@
-package com.gymtrack.api.dto.performedset;
+package com.gymtrack.api.dto.performedSet;
 
 import com.gymtrack.api.model.PerformedSet;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 public record PerformedSetResponse(
@@ -12,7 +13,8 @@ public record PerformedSetResponse(
         Integer setNumber,
         BigDecimal weightKg,
         Integer reps,
-        Boolean isCompleted
+        Boolean isCompleted,
+        Instant updatedAt
 ) {
     public static PerformedSetResponse fromEntity(PerformedSet entity) {
         return new PerformedSetResponse(
@@ -22,7 +24,8 @@ public record PerformedSetResponse(
                 entity.getSetNumber(),
                 entity.getWeightKg(),
                 entity.getReps(),
-                entity.getIsCompleted()
+                entity.getIsCompleted(),
+                entity.getUpdatedAt()
         );
     }
 }

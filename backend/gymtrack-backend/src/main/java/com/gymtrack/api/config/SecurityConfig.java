@@ -2,6 +2,7 @@ package com.gymtrack.api.config;
 
 import com.gymtrack.api.security.JwtAuthenticationFilter;
 import com.gymtrack.api.security.JwtService;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -31,6 +32,8 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 // 4. Rutas públicas y rutas protegidas
                 .authorizeHttpRequests(auth -> auth
+                        // Página interna de errores: sin esto, una petición mal escrita responde 401 en vez de 400
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()

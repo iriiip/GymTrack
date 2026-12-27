@@ -107,7 +107,7 @@ public class ExerciseService {
         exercise.setDescription(request.description() != null ? request.description().trim() : null);
         exercise.setMediaKey(request.mediaKey() != null ? request.mediaKey().trim() : null);
 
-        return ExerciseResponse.fromEntity(exerciseRepository.save(exercise));
+        return ExerciseResponse.fromEntity(exerciseRepository.saveAndFlush(exercise));
     }
 
     @Transactional

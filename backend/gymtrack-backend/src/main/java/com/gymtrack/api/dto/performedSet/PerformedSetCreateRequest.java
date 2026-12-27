@@ -1,4 +1,4 @@
-package com.gymtrack.api.dto.performedset;
+package com.gymtrack.api.dto.performedSet;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
