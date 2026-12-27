@@ -21,14 +21,6 @@ public record WorkoutSessionCreateRequest(
         @NotNull(message = "La fecha de inicio es obligatoria")
         Instant startedAt,
 
-        Instant finishedAt,
-
         String notes
 ) {
-    @JsonIgnore
-    @Schema(hidden = true)
-    @AssertTrue(message = "La fecha de fin no puede ser anterior a la de inicio")
-    public boolean isFinishedAfterStarted() {
-        return finishedAt == null || startedAt == null || !finishedAt.isBefore(startedAt);
-    }
 }
