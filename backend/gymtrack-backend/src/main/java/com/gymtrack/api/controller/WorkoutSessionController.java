@@ -11,6 +11,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -38,9 +43,11 @@ public class WorkoutSessionController {
     }
 
     @GetMapping
-    @Operation(summary = "Historial de sesiones de un usuario (más recientes primero)")
-    public ResponseEntity<List<WorkoutSessionResponse>> getSessionsByUser(@RequestParam UUID userId) {
-        return ResponseEntity.ok(sessionService.getSessionsByUser(userId));
+    @Operation(summary = "Historial de sesiones de un usuario paginado (más recientes primero)")
+    public ResponseEntity<PageResponse<WorkoutSessionResponse>> getSessionsByUser(
+            @RequestParam UUID userId,
+            @PageableDefault(size = 20, sort = "startedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(sessionService.getSessionsByUser(userId, pageable));
     }
 
     @PutMapping("/{id}")

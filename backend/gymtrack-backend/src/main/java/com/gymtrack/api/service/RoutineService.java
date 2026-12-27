@@ -17,6 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -65,12 +69,12 @@ public class RoutineService {
     }
 
     @Transactional(readOnly = true)
-    public List<RoutineResponse> getRoutinesByUser(UUID userId) {
+    public PageResponse<RoutineResponse> getRoutinesByUser(UUID userId, Pageable pageable) {
         SecurityUtils.requireOwner(userId);
-        return routineRepository.findByUserIdAndDeletedAtIsNullOrderByUpdatedAtDesc(userId)
-                .stream()
-                .map(RoutineResponse::fromEntity)
-                .toList();
+        Page<RoutineResponse> page = routineRepository
+                .findByUserIdAndDeletedAtIsNullOrderByUpdatedAtDesc(userId, pageable)
+                .map(RoutineResponse::fromEntity);
+        return PageResponse.from(page);
     }
 
     @Transactional
