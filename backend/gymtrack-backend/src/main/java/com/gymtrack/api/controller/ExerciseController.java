@@ -12,6 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -40,15 +44,18 @@ public class ExerciseController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar todos los ejercicios activos")
-    public ResponseEntity<List<ExerciseResponse>> getAllExercises() {
-        return ResponseEntity.ok(exerciseService.getAllExercises());
+    @Operation(summary = "Listar ejercicios activos paginados")
+    public ResponseEntity<PageResponse<ExerciseResponse>> getAllExercises(
+            @PageableDefault(size = 20, sort = "name") Pageable pageable) {
+        return ResponseEntity.ok(exerciseService.getAllExercises(pageable));
     }
 
     @GetMapping("/user/{userId}")
-    @Operation(summary = "Listar ejercicios disponibles para un usuario (catálogo oficial + propios)")
-    public ResponseEntity<List<ExerciseResponse>> getExercisesByUser(@PathVariable UUID userId) {
-        return ResponseEntity.ok(exerciseService.getExercisesByUser(userId));
+    @Operation(summary = "Listar ejercicios disponibles para un usuario paginados (catálogo oficial + propios)")
+    public ResponseEntity<PageResponse<ExerciseResponse>> getExercisesByUser(
+            @PathVariable UUID userId,
+            @PageableDefault(size = 20, sort = "name") Pageable pageable) {
+        return ResponseEntity.ok(exerciseService.getExercisesByUser(userId, pageable));
     }
 
     @PutMapping("/{id}")

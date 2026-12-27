@@ -13,6 +13,10 @@ import com.gymtrack.api.security.SecurityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -71,18 +75,17 @@ public class ExerciseService {
     }
 
     @Transactional(readOnly = true)
-    public List<ExerciseResponse> getAllExercises() {
-        // Catálogo oficial + ejercicios del usuario autenticado (no los de otros usuarios)
-        return getExercisesByUser(SecurityUtils.currentUserId());
+    public PageResponse<ExerciseResponse> getAllExercises(Pageable pageable) {
+        return getExercisesByUser(SecurityUtils.currentUserId(), pageable);
     }
 
     @Transactional(readOnly = true)
-    public List<ExerciseResponse> getExercisesByUser(UUID userId) {
+    public PageResponse<ExerciseResponse> getExercisesByUser(UUID userId, Pageable pageable) {
         SecurityUtils.requireOwner(userId);
-        return exerciseRepository.findByUserIdIsNullAndDeletedAtIsNullOrUserIdAndDeletedAtIsNullOrderByNameAsc(userId)
-                .stream()
-                .map(ExerciseResponse::fromEntity)
-                .toList();
+        Page<ExerciseResponse> page = exerciseRepository
+                .findAccessibleByUser(userId, pageable)
+                .map(ExerciseResponse::fromEntity);
+        return PageResponse.from(page);
     }
 
     @Transactional

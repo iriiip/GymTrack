@@ -15,6 +15,10 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -62,12 +66,12 @@ public class WorkoutSessionService {
     }
 
     @Transactional(readOnly = true)
-    public List<WorkoutSessionResponse> getSessionsByUser(UUID userId) {
+    public PageResponse<WorkoutSessionResponse> getSessionsByUser(UUID userId, Pageable pageable) {
         SecurityUtils.requireOwner(userId);
-        return sessionRepository.findByUserIdOrderByStartedAtDesc(userId)
-                .stream()
-                .map(WorkoutSessionResponse::fromEntity)
-                .toList();
+        Page<WorkoutSessionResponse> page = sessionRepository
+                .findByUserIdOrderByStartedAtDesc(userId, pageable)
+                .map(WorkoutSessionResponse::fromEntity);
+        return PageResponse.from(page);
     }
 
     @Transactional

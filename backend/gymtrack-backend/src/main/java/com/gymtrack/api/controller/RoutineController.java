@@ -13,6 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.gymtrack.api.dto.PageResponse;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -39,9 +44,11 @@ public class RoutineController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar las rutinas de un usuario")
-    public ResponseEntity<List<RoutineResponse>> getRoutinesByUser(@RequestParam UUID userId) {
-        return ResponseEntity.ok(routineService.getRoutinesByUser(userId));
+    @Operation(summary = "Listar las rutinas de un usuario paginadas")
+    public ResponseEntity<PageResponse<RoutineResponse>> getRoutinesByUser(
+            @RequestParam UUID userId,
+            @PageableDefault(size = 20, sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(routineService.getRoutinesByUser(userId, pageable));
     }
 
     @PutMapping("/{id}")
