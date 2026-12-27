@@ -1,4 +1,4 @@
-package com.gymtrack.api.dto.performedset;
+package com.gymtrack.api.dto.performedSet;
 
 import com.gymtrack.api.model.PerformedSet;
 

@@ -1,7 +1,7 @@
 package com.gymtrack.api.dto.sync;
 
 import com.gymtrack.api.dto.exercise.ExerciseResponse;
-import com.gymtrack.api.dto.performedset.PerformedSetResponse;
+import com.gymtrack.api.dto.performedSet.PerformedSetResponse;
 import com.gymtrack.api.dto.routine.RoutineResponse;
 import com.gymtrack.api.dto.workoutSession.WorkoutSessionResponse;
 

@@ -1,8 +1,8 @@
 package com.gymtrack.api.controller;
 
-import com.gymtrack.api.dto.performedset.PerformedSetCreateRequest;
-import com.gymtrack.api.dto.performedset.PerformedSetResponse;
-import com.gymtrack.api.dto.performedset.PerformedSetUpdateRequest;
+import com.gymtrack.api.dto.performedSet.PerformedSetCreateRequest;
+import com.gymtrack.api.dto.performedSet.PerformedSetResponse;
+import com.gymtrack.api.dto.performedSet.PerformedSetUpdateRequest;
 import com.gymtrack.api.service.PerformedSetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

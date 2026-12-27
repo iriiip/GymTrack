@@ -1,8 +1,8 @@
 package com.gymtrack.api.service;
 
-import com.gymtrack.api.dto.performedset.PerformedSetCreateRequest;
-import com.gymtrack.api.dto.performedset.PerformedSetResponse;
-import com.gymtrack.api.dto.performedset.PerformedSetUpdateRequest;
+import com.gymtrack.api.dto.performedSet.PerformedSetCreateRequest;
+import com.gymtrack.api.dto.performedSet.PerformedSetResponse;
+import com.gymtrack.api.dto.performedSet.PerformedSetUpdateRequest;
 import com.gymtrack.api.exception.ConflictException;
 import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.Exercise;

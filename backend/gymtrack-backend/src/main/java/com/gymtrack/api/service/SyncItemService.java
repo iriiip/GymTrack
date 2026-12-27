@@ -2,7 +2,7 @@ package com.gymtrack.api.service;
 
 import com.gymtrack.api.dto.exercise.ExerciseCreateRequest;
 import com.gymtrack.api.dto.exercise.ExerciseUpdateRequest;
-import com.gymtrack.api.dto.performedset.PerformedSetUpdateRequest;
+import com.gymtrack.api.dto.performedSet.PerformedSetUpdateRequest;
 import com.gymtrack.api.dto.routine.RoutineCreateRequest;
 import com.gymtrack.api.dto.routine.RoutineUpdateRequest;
 import com.gymtrack.api.dto.sync.*;
