@@ -4,6 +4,7 @@ package com.gymtrack.api.model;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Entity
@@ -25,17 +26,21 @@ public class WorkoutSession {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    // Borrado lógico: si tiene fecha, la sesión está borrada (lo necesita la sincronización)
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     public WorkoutSession() {
     }
 
     @PrePersist
     protected void onCreate() {
-        if (this.updatedAt == null) this.updatedAt = Instant.now();
+        if (this.updatedAt == null) this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = Instant.now();
+        this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public UUID getId() { return id; }
@@ -59,6 +64,9 @@ public class WorkoutSession {
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 
+    public Instant getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(Instant deletedAt) { this.deletedAt = deletedAt; }
+
     @Override
     public String toString() {
         return "WorkoutSession{" +
@@ -69,6 +77,7 @@ public class WorkoutSession {
                 ", finishedAt=" + finishedAt +
                 ", notes='" + notes + '\'' +
                 ", updatedAt=" + updatedAt +
+                ", deletedAt=" + deletedAt +
                 '}';
     }
 }

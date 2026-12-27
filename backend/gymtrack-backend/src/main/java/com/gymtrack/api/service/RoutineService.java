@@ -85,6 +85,8 @@ public class RoutineService {
         // La PK de routine_exercises es (routine_id, exercise_id): se vacía y se
         // hace flush antes de reinsertar para que un cambio de orden no choque con ella.
         routine.getExerciseIds().clear();
+        // Cambiar solo la lista no dispara @PreUpdate, y la sincronización necesita la fecha nueva
+        routine.setUpdatedAt(Instant.now());
         routineRepository.saveAndFlush(routine);
         if (request.exerciseIds() != null) {
             routine.getExerciseIds().addAll(request.exerciseIds());

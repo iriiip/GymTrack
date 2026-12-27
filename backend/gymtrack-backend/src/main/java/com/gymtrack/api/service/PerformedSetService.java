@@ -15,6 +15,7 @@ import com.gymtrack.api.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,7 +37,7 @@ public class PerformedSetService {
     @Transactional(readOnly = true)
     public List<PerformedSetResponse> findBySessionId(UUID sessionId) {
         checkSessionOwner(sessionId);
-        return performedSetRepository.findAllBySessionIdOrderByExerciseIdAscSetNumberAsc(sessionId)
+        return performedSetRepository.findAllBySessionIdAndDeletedAtIsNullOrderByExerciseIdAscSetNumberAsc(sessionId)
                 .stream()
                 .map(PerformedSetResponse::fromEntity)
                 .toList();
@@ -46,7 +47,7 @@ public class PerformedSetService {
     public List<PerformedSetResponse> findBySessionAndExercise(UUID sessionId, UUID exerciseId) {
         checkSessionOwner(sessionId);
         checkExerciseAccessible(exerciseId);
-        return performedSetRepository.findAllBySessionIdAndExerciseIdOrderBySetNumberAsc(sessionId, exerciseId)
+        return performedSetRepository.findAllBySessionIdAndExerciseIdAndDeletedAtIsNullOrderBySetNumberAsc(sessionId, exerciseId)
                 .stream()
                 .map(PerformedSetResponse::fromEntity)
                 .toList();
@@ -54,7 +55,7 @@ public class PerformedSetService {
 
     @Transactional(readOnly = true)
     public PerformedSetResponse findById(UUID id) {
-        PerformedSet entity = performedSetRepository.findById(id)
+        PerformedSet entity = performedSetRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Serie no encontrada con id: " + id));
         checkSessionOwner(entity.getSessionId());
         return PerformedSetResponse.fromEntity(entity);
@@ -83,7 +84,7 @@ public class PerformedSetService {
 
     @Transactional
     public PerformedSetResponse update(UUID id, PerformedSetUpdateRequest request) {
-        PerformedSet entity = performedSetRepository.findById(id)
+        PerformedSet entity = performedSetRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Serie no encontrada con id: " + id));
         checkSessionOwner(entity.getSessionId());
 
@@ -92,19 +93,21 @@ public class PerformedSetService {
         entity.setReps(request.reps());
         entity.setIsCompleted(request.isCompleted());
 
-        return PerformedSetResponse.fromEntity(performedSetRepository.save(entity));
+        return PerformedSetResponse.fromEntity(performedSetRepository.saveAndFlush(entity));
     }
 
+    // Borrado lógico: se rellena deleted_at para que los demás dispositivos se enteren
     @Transactional
     public void delete(UUID id) {
-        PerformedSet entity = performedSetRepository.findById(id)
+        PerformedSet entity = performedSetRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Serie no encontrada con id: " + id));
         checkSessionOwner(entity.getSessionId());
-        performedSetRepository.delete(entity);
+        entity.setDeletedAt(Instant.now());
+        performedSetRepository.save(entity);
     }
 
     private void checkSessionOwner(UUID sessionId) {
-        WorkoutSession session = workoutSessionRepository.findById(sessionId)
+        WorkoutSession session = workoutSessionRepository.findByIdAndDeletedAtIsNull(sessionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Sesión no encontrada con id: " + sessionId));
         SecurityUtils.requireOwner(session.getUserId());
     }

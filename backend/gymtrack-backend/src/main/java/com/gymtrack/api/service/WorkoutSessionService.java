@@ -7,6 +7,7 @@ import com.gymtrack.api.exception.ConflictException;
 import com.gymtrack.api.exception.ResourceNotFoundException;
 import com.gymtrack.api.model.Routine;
 import com.gymtrack.api.model.WorkoutSession;
+import com.gymtrack.api.repository.PerformedSetRepository;
 import com.gymtrack.api.repository.RoutineRepository;
 import com.gymtrack.api.repository.UserRepository;
 import com.gymtrack.api.repository.WorkoutSessionRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,13 +26,16 @@ public class WorkoutSessionService {
     private final WorkoutSessionRepository sessionRepository;
     private final UserRepository userRepository;
     private final RoutineRepository routineRepository;
+    private final PerformedSetRepository performedSetRepository;
 
     public WorkoutSessionService(WorkoutSessionRepository sessionRepository,
                                  UserRepository userRepository,
-                                 RoutineRepository routineRepository) {
+                                 RoutineRepository routineRepository,
+                                 PerformedSetRepository performedSetRepository) {
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
         this.routineRepository = routineRepository;
+        this.performedSetRepository = performedSetRepository;
     }
 
     @Transactional
@@ -64,7 +69,7 @@ public class WorkoutSessionService {
     @Transactional(readOnly = true)
     public List<WorkoutSessionResponse> getSessionsByUser(UUID userId) {
         SecurityUtils.requireOwner(userId);
-        return sessionRepository.findByUserIdOrderByStartedAtDesc(userId)
+        return sessionRepository.findByUserIdAndDeletedAtIsNullOrderByStartedAtDesc(userId)
                 .stream()
                 .map(WorkoutSessionResponse::fromEntity)
                 .toList();
@@ -76,7 +81,7 @@ public class WorkoutSessionService {
         session.setStartedAt(request.startedAt());
         session.setFinishedAt(request.finishedAt());
         session.setNotes(request.notes());
-        return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
+        return WorkoutSessionResponse.fromEntity(sessionRepository.saveAndFlush(session));
     }
 
     // Marca la sesión como terminada ahora mismo (botón "Finalizar entrenamiento")
@@ -91,19 +96,22 @@ public class WorkoutSessionService {
             throw new ConflictException("La session no puede finalizar antes de su inicio: " + id);
         }
         session.setFinishedAt(now);
-        return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
+        return WorkoutSessionResponse.fromEntity(sessionRepository.saveAndFlush(session));
     }
 
-    // Borrado real: no hay deleted_at en la tabla. Las series asociadas se borran en cascada.
+    // Borrado lógico de la sesión y de sus series, para que los demás dispositivos se enteren
     @Transactional
     public void deleteSession(UUID id) {
         WorkoutSession session = findSession(id);
-        sessionRepository.delete(session);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        session.setDeletedAt(now);
+        sessionRepository.save(session);
+        performedSetRepository.softDeleteBySessionId(id, now);
     }
 
     // Busca la sesión y comprueba que es del usuario autenticado
     private WorkoutSession findSession(UUID id) {
-        WorkoutSession session = sessionRepository.findById(id)
+        WorkoutSession session = sessionRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sesión no encontrada con id: " + id));
         SecurityUtils.requireOwner(session.getUserId());
         return session;
