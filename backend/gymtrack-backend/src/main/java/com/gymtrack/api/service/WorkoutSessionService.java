@@ -69,7 +69,7 @@ public class WorkoutSessionService {
     public PageResponse<WorkoutSessionResponse> getSessionsByUser(UUID userId, Pageable pageable) {
         SecurityUtils.requireOwner(userId);
         Page<WorkoutSessionResponse> page = sessionRepository
-                .findByUserIdOrderByStartedAtDesc(userId, pageable)
+                .findByUserIdAndDeletedAtIsNull(userId, pageable)
                 .map(WorkoutSessionResponse::fromEntity);
         return PageResponse.from(page);
     }

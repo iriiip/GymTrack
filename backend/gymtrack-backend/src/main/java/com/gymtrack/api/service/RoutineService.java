@@ -72,7 +72,7 @@ public class RoutineService {
     public PageResponse<RoutineResponse> getRoutinesByUser(UUID userId, Pageable pageable) {
         SecurityUtils.requireOwner(userId);
         Page<RoutineResponse> page = routineRepository
-                .findByUserIdAndDeletedAtIsNullOrderByUpdatedAtDesc(userId, pageable)
+                .findByUserIdAndDeletedAtIsNull(userId, pageable)
                 .map(RoutineResponse::fromEntity);
         return PageResponse.from(page);
     }

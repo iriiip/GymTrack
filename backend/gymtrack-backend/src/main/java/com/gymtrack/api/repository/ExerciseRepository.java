@@ -29,7 +29,6 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID> {
         SELECT e FROM Exercise e
         WHERE e.deletedAt IS NULL
           AND (e.userId IS NULL OR e.userId = :userId)
-        ORDER BY e.name ASC
         """)
     Page<Exercise> findAccessibleByUser(@Param("userId") UUID userId, Pageable pageable);
 }

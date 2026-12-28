@@ -17,5 +17,5 @@ public interface RoutineRepository extends JpaRepository<Routine, UUID> {
 
     List<Routine> findByUserIdAndDeletedAtIsNullOrderByUpdatedAtDesc(UUID userId);
 
-    Page<Routine> findByUserIdAndDeletedAtIsNullOrderByUpdatedAtDesc(UUID userId, Pageable pageable);
+    Page<Routine> findByUserIdAndDeletedAtIsNull(UUID userId, Pageable pageable);
 }

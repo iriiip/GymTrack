@@ -16,5 +16,5 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
     // Historial de un usuario: de la sesión más reciente a la más antigua (HU-09)
     List<WorkoutSession> findByUserIdOrderByStartedAtDesc(UUID userId);
 
-    Page<WorkoutSession> findByUserIdOrderByStartedAtDesc(UUID userId, Pageable pageable);
+    Page<WorkoutSession> findByUserIdAndDeletedAtIsNull(UUID userId, Pageable pageable);
 }
