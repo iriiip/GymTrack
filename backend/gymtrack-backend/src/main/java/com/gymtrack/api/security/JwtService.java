@@ -11,11 +11,24 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
+/**
+ * Crea y comprueba los tokens JWT.
+ *
+ * <p>El token va firmado con una clave secreta. Se puede leer, pero no cambiar: si alguien lo modifica,
+ * la firma deja de coincidir y se rechaza.
+ */
 @Service
 public class JwtService {
     private final SecretKey key;
     private final long expirationMs;
 
+    /**
+     * Prepara la clave de firma con los valores de la configuración.
+     *
+     * @param secret       clave secreta ({@code jwt.secret}), de al menos 32 caracteres
+     * @param expirationMs duración del token en milisegundos ({@code jwt.expiration-ms})
+     * @throws IllegalStateException si la clave es demasiado corta
+     */
     public JwtService(@Value("${jwt.secret}") String secret,
                       @Value("${jwt.expiration-ms}") long expirationMs) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
@@ -26,7 +39,12 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    // El id del usuario va en el subject del token
+    /**
+     * Crea un token para un usuario. Su id va en el campo {@code subject}.
+     *
+     * @param userId id del usuario que ha iniciado sesión
+     * @return token firmado, con fecha de caducidad
+     */
     public String generateToken(UUID userId) {
         Date now = new Date();
         return Jwts.builder()
@@ -37,7 +55,13 @@ public class JwtService {
                 .compact();
     }
 
-    // Lanza JwtException si el token es inválido, está manipulado o ha caducado
+    /**
+     * Comprueba la firma y la caducidad del token y saca de él el id del usuario.
+     *
+     * @param token token sin el prefijo {@code Bearer}
+     * @return id del usuario
+     * @throws io.jsonwebtoken.JwtException si el token no es válido, está manipulado o ha caducado
+     */
     public UUID extractUserId(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)
@@ -47,6 +71,11 @@ public class JwtService {
         return UUID.fromString(claims.getSubject());
     }
 
+    /**
+     * Devuelve la duración de los tokens.
+     *
+     * @return duración en milisegundos
+     */
     public long getExpirationMs() {
         return expirationMs;
     }

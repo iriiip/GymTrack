@@ -26,8 +26,15 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-// Guarda UN cambio de la app. Cada método es una transacción propia: si un cambio falla, los demás se guardan.
-// Las reglas de negocio no se repiten aquí: se usan los servicios que ya existen.
+/**
+ * Guarda un único cambio enviado por la app.
+ *
+ * <p>Cada método público es una transacción propia: si un cambio falla, los demás se guardan igual.
+ * Las reglas de negocio no se repiten aquí, porque se usan los servicios que ya existen.
+ *
+ * <p>Para detectar conflictos se compara la versión que tenía la app ({@code baseUpdatedAt}) con la del
+ * servidor. Si no coinciden, alguien cambió el dato antes y gana el servidor.
+ */
 @Service
 public class SyncItemService {
     private final ExerciseService exerciseService;
@@ -56,6 +63,12 @@ public class SyncItemService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Crea o actualiza un ejercicio propio del usuario.
+     *
+     * @param item ejercicio enviado por la app
+     * @return {@code APPLIED} si se guardó, o {@code CONFLICT} si había cambiado en otro dispositivo
+     */
     @Transactional
     public SyncItemResult saveExercise(SyncExercise item) {
         lockCurrentUser();
@@ -76,6 +89,12 @@ public class SyncItemService {
         return SyncItemResult.applied(SyncEntity.EXERCISE, item.id(), updatedAt);
     }
 
+    /**
+     * Crea o actualiza una rutina con sus ejercicios.
+     *
+     * @param item rutina enviada por la app
+     * @return {@code APPLIED} si se guardó, o {@code CONFLICT} si había cambiado en otro dispositivo
+     */
     @Transactional
     public SyncItemResult saveRoutine(SyncRoutine item) {
         lockCurrentUser();
@@ -96,6 +115,12 @@ public class SyncItemService {
         return SyncItemResult.applied(SyncEntity.ROUTINE, item.id(), updatedAt);
     }
 
+    /**
+     * Crea o actualiza una sesión. Al crearla puede llegar ya terminada, si se entrenó sin conexión.
+     *
+     * @param item sesión enviada por la app
+     * @return {@code APPLIED} si se guardó, o {@code CONFLICT} si había cambiado en otro dispositivo
+     */
     @Transactional
     public SyncItemResult saveWorkoutSession(SyncWorkoutSession item) {
         lockCurrentUser();
@@ -119,6 +144,12 @@ public class SyncItemService {
         return SyncItemResult.applied(SyncEntity.WORKOUT_SESSION, item.id(), updatedAt);
     }
 
+    /**
+     * Crea o actualiza una serie de una sesión.
+     *
+     * @param item serie enviada por la app
+     * @return {@code APPLIED} si se guardó, o {@code CONFLICT} si había cambiado en otro dispositivo
+     */
     @Transactional
     public SyncItemResult savePerformedSet(SyncPerformedSet item) {
         lockCurrentUser();
@@ -137,6 +168,13 @@ public class SyncItemService {
         return SyncItemResult.applied(SyncEntity.PERFORMED_SET, item.id(), updatedAt);
     }
 
+    /**
+     * Borra un dato que se borró en la app. Si ya estaba borrado, también responde {@code APPLIED}.
+     *
+     * @param item tipo e id del dato, y la versión que tenía la app
+     * @return {@code APPLIED} si queda borrado, o {@code CONFLICT} si había cambiado en otro dispositivo
+     * @throws ResourceNotFoundException si el dato no existe
+     */
     @Transactional
     public SyncItemResult delete(SyncDeletion item) {
         lockCurrentUser();
@@ -188,34 +226,47 @@ public class SyncItemService {
         return SyncItemResult.applied(item.type(), id, null);
     }
 
-    // Los cambios de un mismo usuario se guardan de uno en uno. Así, si la app reintenta un envío
-    // que todavía se estaba guardando, el segundo espera y ve lo que hizo el primero.
+    /**
+     * Hace que los cambios de un mismo usuario se guarden de uno en uno.
+     *
+     * <p>Así, si la app reintenta un envío que todavía se estaba guardando, el segundo espera y ve lo que
+     * hizo el primero.
+     */
     private void lockCurrentUser() {
         UUID userId = SecurityUtils.currentUserId();
         userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + userId));
     }
 
-    // ¿Alguien ha cambiado o borrado el dato desde que la app lo recibió?
+    /** Indica si alguien ha cambiado o borrado el dato desde que la app lo recibió. */
     private boolean hasChanged(Instant baseUpdatedAt, Instant currentUpdatedAt, Instant deletedAt) {
         return deletedAt != null
                 || baseUpdatedAt == null
                 || !baseUpdatedAt.truncatedTo(ChronoUnit.MICROS).equals(currentUpdatedAt);
     }
 
+    /** Guarda las fechas y las notas de la sesión y devuelve su versión nueva. */
     private Instant updateSession(SyncWorkoutSession item) {
         return sessionService.updateSession(item.id(), new WorkoutSessionUpdateRequest(
                 item.startedAt(), item.finishedAt(), item.notes())).updatedAt();
     }
 
-    // Si la rutina se borró en otro móvil, el entrenamiento se guarda igual, pero sin rutina
+    /**
+     * Devuelve la rutina, o {@code null} si ya no existe.
+     *
+     * <p>Si la rutina se borró en otro móvil, el entrenamiento se guarda igual, pero sin rutina.
+     */
     private UUID activeRoutineOrNull(UUID routineId) {
         if (routineId == null) return null;
         return routineRepository.findByIdAndDeletedAtIsNull(routineId).map(Routine::getId).orElse(null);
     }
 
-    // No usa PerformedSetService.create porque rechaza ejercicios borrados, y aquí el entrenamiento ya se hizo:
-    // si el ejercicio se borró después en otro móvil, la serie no se puede perder.
+    /**
+     * Crea una serie, aunque su ejercicio ya esté borrado.
+     *
+     * <p>No usa {@code PerformedSetService.create} porque ese método rechaza los ejercicios borrados. Aquí el
+     * entrenamiento ya se hizo: si el ejercicio se borró después en otro móvil, la serie no se puede perder.
+     */
     private PerformedSet createPerformedSet(SyncPerformedSet item) {
         WorkoutSession session = sessionRepository.findByIdAndDeletedAtIsNull(item.sessionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sesión no encontrada con id: " + item.sessionId()));
@@ -231,13 +282,14 @@ public class SyncItemService {
                 item.setNumber(), item.weightKg(), item.reps(), item.isCompleted()));
     }
 
-    // La serie no guarda el usuario: el dueño es el de su sesión
+    /** Comprueba que la serie es del usuario. La serie no guarda su dueño: es el de su sesión. */
     private void requireSetOwner(PerformedSet set) {
         WorkoutSession session = sessionRepository.findById(set.getSessionId())
                 .orElseThrow(() -> notFound(set.getSessionId()));
         SecurityUtils.requireOwner(session.getUserId());
     }
 
+    /** Crea el error para un dato que no existe. */
     private ResourceNotFoundException notFound(UUID id) {
         return new ResourceNotFoundException("Dato no encontrado con id: " + id);
     }

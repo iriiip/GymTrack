@@ -7,6 +7,17 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+/**
+ * Rutina que devuelve la API.
+ *
+ * @param id          id de la rutina
+ * @param userId      id de su dueño
+ * @param name        nombre
+ * @param description descripción, puede ser {@code null}
+ * @param exerciseIds ids de los ejercicios, en orden
+ * @param createdAt   fecha de creación
+ * @param updatedAt   fecha de la última modificación
+ */
 public record RoutineResponse(
         UUID id,
         UUID userId,
@@ -16,6 +27,12 @@ public record RoutineResponse(
         Instant createdAt,
         Instant updatedAt
 ) {
+    /**
+     * Convierte la entidad de la base de datos en la respuesta de la API.
+     *
+     * @param routine rutina guardada
+     * @return datos que recibe la app
+     */
     public static RoutineResponse fromEntity(Routine routine) {
         // Se descartan ids nulos (y se tolera una lista nula) para evitar NullPointerException
         List<UUID> exerciseIds = routine.getExerciseIds() == null

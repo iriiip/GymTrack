@@ -5,7 +5,13 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.UUID;
 
-// Un dato que se borró en la app mientras estaba sin conexión
+/**
+ * Dato que se borró en la app mientras estaba sin conexión.
+ *
+ * @param type          tipo de dato
+ * @param id            id del dato
+ * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió
+ */
 public record SyncDeletion(
         @NotNull(message = "El tipo es obligatorio")
         SyncEntity type,

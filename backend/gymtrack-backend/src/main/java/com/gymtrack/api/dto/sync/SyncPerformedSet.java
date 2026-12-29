@@ -9,6 +9,18 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Serie creada o modificada en la app.
+ *
+ * @param id            id de la serie
+ * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
+ * @param sessionId     sesión a la que pertenece; solo se usa al crear la serie
+ * @param exerciseId    ejercicio que se hizo; solo se usa al crear la serie
+ * @param setNumber     número de serie, desde 1
+ * @param weightKg      peso en kilos
+ * @param reps          repeticiones
+ * @param isCompleted   si la serie se completó
+ */
 public record SyncPerformedSet(
         @NotNull(message = "El id es obligatorio")
         UUID id,

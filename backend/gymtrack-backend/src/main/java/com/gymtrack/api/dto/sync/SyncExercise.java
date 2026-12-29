@@ -7,6 +7,16 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Ejercicio propio creado o modificado en la app.
+ *
+ * @param id            id del ejercicio
+ * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
+ * @param name          nombre
+ * @param muscleGroup   grupo muscular
+ * @param description   descripción, opcional
+ * @param mediaKey      clave de la imagen o el vídeo, opcional
+ */
 public record SyncExercise(
         @NotNull(message = "El id es obligatorio")
         UUID id,

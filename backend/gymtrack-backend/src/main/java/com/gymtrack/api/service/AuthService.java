@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Lógica del inicio de sesión. */
 @Service
 public class AuthService {
     private final UserRepository userRepository;
@@ -22,6 +23,16 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
+    /**
+     * Comprueba el email y la contraseña y crea un token.
+     *
+     * <p>La contraseña está cifrada con BCrypt, así que no se descifra: se comprueba si la que llega
+     * corresponde a la guardada.
+     *
+     * @param request email y contraseña del usuario
+     * @return token, su duración en segundos y el id del usuario
+     * @throws BadCredentialsException si el email o la contraseña no son correctos
+     */
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();

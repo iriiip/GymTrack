@@ -8,6 +8,15 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Datos para iniciar una sesión de entrenamiento.
+ *
+ * @param id        id generado por la app
+ * @param userId    id del usuario; debe ser el autenticado
+ * @param routineId rutina desde la que se inicia, opcional
+ * @param startedAt fecha y hora de inicio
+ * @param notes     notas, opcionales
+ */
 public record WorkoutSessionCreateRequest(
         @NotNull(message = "El id es obligatorio")
         UUID id,

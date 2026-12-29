@@ -9,6 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Rutina de entrenamiento de un usuario: un nombre y una lista ordenada de ejercicios.
+ *
+ * <p>Se guarda en la tabla {@code routines}. El id lo genera la app, y el borrado es lógico: una rutina
+ * con {@code deletedAt} está borrada, aunque su fila siga en la tabla.
+ */
 @Entity
 @Table(name = "routines")
 public class Routine {
@@ -39,6 +45,7 @@ public class Routine {
     public Routine() {
     }
 
+    /** Rellena las fechas de creación y modificación justo antes de guardar la rutina por primera vez. */
     @PrePersist
     protected void onCreate() {
         // PostgreSQL guarda microsegundos: se recorta para que Java y la tabla tengan la misma fecha
@@ -47,6 +54,7 @@ public class Routine {
         if (this.updatedAt == null) this.updatedAt = now;
     }
 
+    /** Actualiza la fecha de modificación antes de cada cambio. La sincronización la usa como versión. */
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);

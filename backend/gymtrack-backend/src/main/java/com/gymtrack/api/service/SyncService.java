@@ -31,6 +31,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+/**
+ * Sincroniza los datos de la app con los del servidor.
+ *
+ * <p>{@link #push} guarda lo que envía la app y {@link #pull} le devuelve lo que ha cambiado. La app
+ * debe llamar primero a {@code push} y después a {@code pull}.
+ */
 @Service
 public class SyncService {
     // Margen por si otra petición estaba guardando justo durante el pull.
@@ -53,8 +59,15 @@ public class SyncService {
         this.performedSetRepository = performedSetRepository;
     }
 
-    // Guarda los cambios de la app. No lleva @Transactional a propósito: cada cambio es una
-    // transacción propia (en SyncItemService), y uno que falle no deshace los demás.
+    /**
+     * Guarda los cambios de la app y apunta qué ha pasado con cada uno.
+     *
+     * <p>No lleva {@code @Transactional} a propósito: cada cambio es una transacción propia, en
+     * {@link SyncItemService}, y uno que falle no deshace los demás.
+     *
+     * @param request cambios y borrados hechos en la app
+     * @return un resultado por cada cambio recibido
+     */
     public SyncPushResponse push(SyncPushRequest request) {
         List<SyncItemResult> results = new ArrayList<>();
 
@@ -82,8 +95,14 @@ public class SyncService {
         return new SyncPushResponse(results);
     }
 
-    // Devuelve lo que ha cambiado desde "since". Sin fecha (primera vez), devuelve todo.
-    // REPEATABLE_READ: las cuatro consultas ven la misma foto de la base de datos.
+    /**
+     * Devuelve lo que ha cambiado desde una fecha.
+     *
+     * <p>Usa {@code REPEATABLE_READ} para que las cuatro consultas vean la misma foto de la base de datos.
+     *
+     * @param since fecha de la última sincronización, o {@code null} la primera vez para recibir todo
+     * @return datos nuevos o modificados, datos que hay que borrar y la fecha para el próximo pull
+     */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public SyncPullResponse pull(Instant since) {
         UUID userId = SecurityUtils.currentUserId();
@@ -118,7 +137,11 @@ public class SyncService {
         );
     }
 
-    // Intenta guardar un cambio. Si incumple una regla, se apunta como rechazado y se sigue con el siguiente.
+    /**
+     * Intenta guardar un cambio.
+     *
+     * <p>Si incumple una regla, se apunta como {@code REJECTED} y se sigue con el siguiente.
+     */
     private SyncItemResult attempt(SyncEntity type, UUID id, Supplier<SyncItemResult> change) {
         try {
             return change.get();

@@ -26,8 +26,12 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
-// Necesita PostgreSQL en marcha, con las mismas variables de entorno que la aplicación.
-// Crea sus propios usuarios y los borra al terminar.
+/**
+ * Pruebas de la sincronización: hacen peticiones a la API y comprueban lo que se guarda en la base de datos.
+ *
+ * <p>Necesita PostgreSQL en marcha, con las mismas variables de entorno que la aplicación.
+ * Crea sus propios usuarios y los borra al terminar.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SyncIntegrationTest {

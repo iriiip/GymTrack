@@ -6,7 +6,15 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-// Todo lo que cambió en la app mientras estaba sin conexión
+/**
+ * Todo lo que cambió en la app mientras estaba sin conexión, con un máximo de 1000 elementos por lista.
+ *
+ * @param exercises       ejercicios creados o modificados
+ * @param routines        rutinas creadas o modificadas
+ * @param workoutSessions sesiones creadas o modificadas
+ * @param performedSets   series creadas o modificadas
+ * @param deletions       datos borrados
+ */
 public record SyncPushRequest(
         @Size(max = 1000) List<@NotNull @Valid SyncExercise> exercises,
         @Size(max = 1000) List<@NotNull @Valid SyncRoutine> routines,
@@ -14,7 +22,7 @@ public record SyncPushRequest(
         @Size(max = 1000) List<@NotNull @Valid SyncPerformedSet> performedSets,
         @Size(max = 1000) List<@NotNull @Valid SyncDeletion> deletions
 ) {
-    // La app solo envía las listas que tienen cambios: las que faltan se tratan como vacías
+    /** Convierte en listas vacías las que faltan, porque la app solo envía las que tienen cambios. */
     public SyncPushRequest {
         exercises = exercises == null ? List.of() : exercises;
         routines = routines == null ? List.of() : routines;

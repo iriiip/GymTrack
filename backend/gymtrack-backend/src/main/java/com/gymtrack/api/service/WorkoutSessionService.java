@@ -21,6 +21,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Reglas de negocio de las sesiones de entrenamiento.
+ *
+ * <p>Antes de leer o cambiar una sesión, comprueba que es del usuario autenticado. Las sesiones borradas
+ * se tratan como si no existieran.
+ */
 @Service
 public class WorkoutSessionService {
     private final WorkoutSessionRepository sessionRepository;
@@ -38,6 +44,15 @@ public class WorkoutSessionService {
         this.performedSetRepository = performedSetRepository;
     }
 
+    /**
+     * Inicia una sesión. La rutina es opcional, porque también se puede entrenar sin ninguna.
+     *
+     * @param request datos de la sesión, con el id generado por la app
+     * @return sesión creada, todavía sin fecha de fin
+     * @throws com.gymtrack.api.exception.ForbiddenException si la sesión es para otro usuario
+     * @throws ResourceNotFoundException si no existe el usuario o la rutina
+     * @throws ConflictException si el id ya está usado o la rutina es de otro usuario
+     */
     @Transactional
     public WorkoutSessionResponse createSession(WorkoutSessionCreateRequest request) {
         SecurityUtils.requireOwner(request.userId());
@@ -61,11 +76,26 @@ public class WorkoutSessionService {
         return WorkoutSessionResponse.fromEntity(sessionRepository.save(session));
     }
 
+    /**
+     * Busca una sesión del usuario autenticado.
+     *
+     * @param id id de la sesión
+     * @return sesión encontrada
+     * @throws ResourceNotFoundException si no existe o está borrada
+     * @throws com.gymtrack.api.exception.ForbiddenException si es de otro usuario
+     */
     @Transactional(readOnly = true)
     public WorkoutSessionResponse getSessionById(UUID id) {
         return WorkoutSessionResponse.fromEntity(findSession(id));
     }
 
+    /**
+     * Devuelve el historial de entrenamientos de un usuario.
+     *
+     * @param userId id del usuario; debe ser el autenticado
+     * @return sesiones no borradas, de la más reciente a la más antigua
+     * @throws com.gymtrack.api.exception.ForbiddenException si se piden las de otro usuario
+     */
     @Transactional(readOnly = true)
     public List<WorkoutSessionResponse> getSessionsByUser(UUID userId) {
         SecurityUtils.requireOwner(userId);
@@ -75,6 +105,15 @@ public class WorkoutSessionService {
                 .toList();
     }
 
+    /**
+     * Cambia las fechas y las notas de una sesión.
+     *
+     * @param id      id de la sesión
+     * @param request fechas y notas nuevas
+     * @return sesión actualizada
+     * @throws ResourceNotFoundException si no existe o está borrada
+     * @throws com.gymtrack.api.exception.ForbiddenException si es de otro usuario
+     */
     @Transactional
     public WorkoutSessionResponse updateSession(UUID id, @Valid WorkoutSessionUpdateRequest request) {
         WorkoutSession session = findSession(id);
@@ -84,7 +123,15 @@ public class WorkoutSessionService {
         return WorkoutSessionResponse.fromEntity(sessionRepository.saveAndFlush(session));
     }
 
-    // Marca la sesión como terminada ahora mismo (botón "Finalizar entrenamiento")
+    /**
+     * Marca la sesión como terminada ahora mismo (botón «Finalizar entrenamiento»).
+     *
+     * @param id id de la sesión
+     * @return sesión con su fecha de fin
+     * @throws ResourceNotFoundException si no existe o está borrada
+     * @throws com.gymtrack.api.exception.ForbiddenException si es de otro usuario
+     * @throws ConflictException si ya estaba terminada o si su inicio está en el futuro
+     */
     @Transactional
     public WorkoutSessionResponse finishSession(UUID id) {
         WorkoutSession session = findSession(id);
@@ -99,7 +146,13 @@ public class WorkoutSessionService {
         return WorkoutSessionResponse.fromEntity(sessionRepository.saveAndFlush(session));
     }
 
-    // Borrado lógico de la sesión y de sus series, para que los demás dispositivos se enteren
+    /**
+     * Borra una sesión y sus series con un borrado lógico, para que los demás dispositivos se enteren.
+     *
+     * @param id id de la sesión
+     * @throws ResourceNotFoundException si no existe o ya estaba borrada
+     * @throws com.gymtrack.api.exception.ForbiddenException si es de otro usuario
+     */
     @Transactional
     public void deleteSession(UUID id) {
         WorkoutSession session = findSession(id);
@@ -109,7 +162,7 @@ public class WorkoutSessionService {
         performedSetRepository.softDeleteBySessionId(id, now);
     }
 
-    // Busca la sesión y comprueba que es del usuario autenticado
+    /** Busca una sesión no borrada y comprueba que es del usuario autenticado. */
     private WorkoutSession findSession(UUID id) {
         WorkoutSession session = sessionRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sesión no encontrada con id: " + id));
@@ -117,6 +170,7 @@ public class WorkoutSessionService {
         return session;
     }
 
+    /** Comprueba que la rutina existe y es del usuario que inicia la sesión. */
     private void checkRoutineBelongsToUser(UUID routineId, UUID userId) {
         Routine routine = routineRepository.findByIdAndDeletedAtIsNull(routineId)
                 .orElseThrow(() -> new ResourceNotFoundException("Rutina no encontrada con id: " + routineId));

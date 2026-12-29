@@ -8,6 +8,15 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Rutina creada o modificada en la app.
+ *
+ * @param id            id de la rutina
+ * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
+ * @param name          nombre
+ * @param description   descripción, opcional
+ * @param exerciseIds   lista completa de ejercicios, en orden; obligatoria aunque vaya vacía
+ */
 public record SyncRoutine(
         @NotNull(message = "El id es obligatorio")
         UUID id,

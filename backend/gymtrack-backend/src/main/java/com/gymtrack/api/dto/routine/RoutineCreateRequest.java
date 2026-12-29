@@ -7,6 +7,15 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Datos para crear una rutina.
+ *
+ * @param id          id generado por la app
+ * @param userId      id del usuario; debe ser el autenticado
+ * @param name        nombre de la rutina
+ * @param description descripción, opcional
+ * @param exerciseIds ids de los ejercicios, en orden y sin repetir; opcional
+ */
 public record RoutineCreateRequest(
         @NotNull(message = "El id es obligatorio")
         UUID id,

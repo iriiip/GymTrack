@@ -15,7 +15,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
-// No lleva @Component: se crea en SecurityConfig para que no se registre dos veces.
+/**
+ * Filtro que lee el token JWT de cada petición e identifica al usuario.
+ *
+ * <p>Es como el control de la entrada: si el token de la cabecera {@code Authorization: Bearer ...} es
+ * válido, deja apuntado quién es el usuario. Si falta o no es válido, la petición sigue sin usuario y
+ * Spring Security responde 401 en los endpoints protegidos.
+ *
+ * <p>No lleva {@code @Component}: se crea en SecurityConfig para que no se registre dos veces.
+ */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
 
@@ -23,6 +31,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.jwtService = jwtService;
     }
 
+    /**
+     * Identifica al usuario, si hay un token válido, y deja continuar la petición.
+     *
+     * @param request  petición recibida
+     * @param response respuesta que se enviará
+     * @param chain    resto de filtros por los que pasa la petición
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

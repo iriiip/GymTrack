@@ -7,6 +7,12 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+/**
+ * Sesión de entrenamiento: un entrenamiento concreto de un usuario, en una fecha.
+ *
+ * <p>Se guarda en la tabla {@code workout_sessions}. Mientras {@code finishedAt} es {@code null}, el
+ * entrenamiento sigue en curso. El borrado es lógico, igual que en {@link Routine}.
+ */
 @Entity
 @Table(name = "workout_sessions")
 public class WorkoutSession {
@@ -33,11 +39,13 @@ public class WorkoutSession {
     public WorkoutSession() {
     }
 
+    /** Rellena la fecha de modificación justo antes de guardar la sesión por primera vez. */
     @PrePersist
     protected void onCreate() {
         if (this.updatedAt == null) this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
+    /** Actualiza la fecha de modificación antes de cada cambio. La sincronización la usa como versión. */
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);

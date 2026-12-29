@@ -7,6 +7,13 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Datos para cambiar una rutina.
+ *
+ * @param name        nombre nuevo
+ * @param description descripción nueva, opcional
+ * @param exerciseIds lista completa de ejercicios, en orden; sin ella, la rutina se queda sin ejercicios
+ */
 public record RoutineUpdateRequest(
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 150)
