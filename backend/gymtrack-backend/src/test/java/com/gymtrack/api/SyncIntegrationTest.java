@@ -31,6 +31,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  *
  * <p>Necesita PostgreSQL en marcha, con las mismas variables de entorno que la aplicación.
  * Crea sus propios usuarios y los borra al terminar.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @SpringBootTest
 @AutoConfigureMockMvc

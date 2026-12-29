@@ -34,6 +34,9 @@ import java.util.UUID;
  *
  * <p>Para detectar conflictos se compara la versión que tenía la app ({@code baseUpdatedAt}) con la del
  * servidor. Si no coinciden, alguien cambió el dato antes y gana el servidor.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Service
 public class SyncItemService {

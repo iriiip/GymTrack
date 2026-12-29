@@ -11,6 +11,8 @@ import java.util.List;
 /**
  * Todo lo que cambió en el servidor desde la última sincronización.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param nextSince       fecha que la app guarda y envía como {@code since} en la próxima sincronización
  * @param exercises       ejercicios nuevos o modificados
  * @param routines        rutinas nuevas o modificadas

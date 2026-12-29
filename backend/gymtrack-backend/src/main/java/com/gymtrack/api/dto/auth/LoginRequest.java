@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 /**
  * Datos que envía la app para iniciar sesión.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param email    email del usuario
  * @param password contraseña tal como la escribe el usuario
  */

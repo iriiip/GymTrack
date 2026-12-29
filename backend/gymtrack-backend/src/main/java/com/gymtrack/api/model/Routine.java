@@ -14,6 +14,9 @@ import java.util.UUID;
  *
  * <p>Se guarda en la tabla {@code routines}. El id lo genera la app, y el borrado es lógico: una rutina
  * con {@code deletedAt} está borrada, aunque su fila siga en la tabla.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Entity
 @Table(name = "routines")

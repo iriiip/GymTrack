@@ -19,6 +19,9 @@ import java.util.UUID;
  *
  * <p>Todos necesitan un token JWT, y cada usuario solo puede ver y cambiar sus propias sesiones.
  * Las reglas están en {@link WorkoutSessionService}.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @RestController
 @RequestMapping("/api/workout-sessions")

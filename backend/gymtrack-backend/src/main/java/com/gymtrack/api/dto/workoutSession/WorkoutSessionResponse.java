@@ -8,6 +8,8 @@ import java.util.UUID;
 /**
  * Sesión de entrenamiento que devuelve la API.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id         id de la sesión
  * @param userId     id de su dueño
  * @param routineId  rutina que se usó, o {@code null} si se entrenó sin rutina

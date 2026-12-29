@@ -9,6 +9,8 @@ import java.util.List;
 /**
  * Todo lo que cambió en la app mientras estaba sin conexión, con un máximo de 1000 elementos por lista.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param exercises       ejercicios creados o modificados
  * @param routines        rutinas creadas o modificadas
  * @param workoutSessions sesiones creadas o modificadas

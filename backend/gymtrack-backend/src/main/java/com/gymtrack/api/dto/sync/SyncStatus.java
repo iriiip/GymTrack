@@ -1,6 +1,11 @@
 package com.gymtrack.api.dto.sync;
 
-/** Qué ha pasado con un cambio enviado por la app. */
+/**
+ * Qué ha pasado con un cambio enviado por la app.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
+ */
 public enum SyncStatus {
     /** El cambio se ha guardado. */
     APPLIED,

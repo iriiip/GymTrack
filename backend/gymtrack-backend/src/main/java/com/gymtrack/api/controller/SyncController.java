@@ -17,6 +17,9 @@ import java.time.Instant;
  *
  * <p>La app funciona sin conexión y guarda los cambios en el móvil. Cuando vuelve la conexión, primero
  * envía los suyos ({@code push}) y después recibe los del servidor ({@code pull}).
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @RestController
 @RequestMapping("/api/sync")

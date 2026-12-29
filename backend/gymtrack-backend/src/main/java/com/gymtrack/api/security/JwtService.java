@@ -16,6 +16,9 @@ import java.util.UUID;
  *
  * <p>El token va firmado con una clave secreta. Se puede leer, pero no cambiar: si alguien lo modifica,
  * la firma deja de coincidir y se rechaza.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Service
 public class JwtService {

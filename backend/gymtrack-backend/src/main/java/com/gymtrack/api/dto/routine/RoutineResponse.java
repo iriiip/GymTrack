@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Rutina que devuelve la API.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id          id de la rutina
  * @param userId      id de su dueño
  * @param name        nombre

@@ -26,6 +26,9 @@ import java.util.UUID;
  *
  * <p>Antes de leer o cambiar una sesión, comprueba que es del usuario autenticado. Las sesiones borradas
  * se tratan como si no existieran.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Service
 public class WorkoutSessionService {

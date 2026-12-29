@@ -6,6 +6,8 @@ import java.util.UUID;
 /**
  * Resultado de cada cambio que envió la app.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param type      tipo de dato
  * @param id        id del dato
  * @param status    qué ha pasado con el cambio

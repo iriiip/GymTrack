@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Ejercicio propio creado o modificado en la app.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id            id del ejercicio
  * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
  * @param name          nombre

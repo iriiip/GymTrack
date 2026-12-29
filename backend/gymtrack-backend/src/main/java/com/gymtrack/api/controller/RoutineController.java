@@ -21,6 +21,9 @@ import java.util.UUID;
  *
  * <p>Todos necesitan un token JWT, y cada usuario solo puede ver y cambiar sus propias rutinas.
  * El controlador recibe la petición y responde; las reglas están en {@link RoutineService}.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @RestController
 @RequestMapping("/api/routines")

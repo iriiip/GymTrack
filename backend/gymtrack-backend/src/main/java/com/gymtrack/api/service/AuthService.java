@@ -10,7 +10,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Lógica del inicio de sesión. */
+/**
+ * Lógica del inicio de sesión.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
+ */
 @Service
 public class AuthService {
     private final UserRepository userRepository;

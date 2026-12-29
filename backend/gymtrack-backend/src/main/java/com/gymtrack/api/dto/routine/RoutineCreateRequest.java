@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Datos para crear una rutina.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id          id generado por la app
  * @param userId      id del usuario; debe ser el autenticado
  * @param name        nombre de la rutina

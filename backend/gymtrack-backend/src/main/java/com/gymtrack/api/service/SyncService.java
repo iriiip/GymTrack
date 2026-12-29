@@ -36,6 +36,9 @@ import java.util.function.Supplier;
  *
  * <p>{@link #push} guarda lo que envía la app y {@link #pull} le devuelve lo que ha cambiado. La app
  * debe llamar primero a {@code push} y después a {@code pull}.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Service
 public class SyncService {

@@ -11,6 +11,8 @@ import java.util.UUID;
 /**
  * Datos para iniciar una sesión de entrenamiento.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id        id generado por la app
  * @param userId    id del usuario; debe ser el autenticado
  * @param routineId rutina desde la que se inicia, opcional

@@ -12,6 +12,9 @@ import java.util.UUID;
  *
  * <p>Se guarda en la tabla {@code workout_sessions}. Mientras {@code finishedAt} es {@code null}, el
  * entrenamiento sigue en curso. El borrado es lógico, igual que en {@link Routine}.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Entity
 @Table(name = "workout_sessions")

@@ -11,6 +11,8 @@ import java.util.UUID;
 /**
  * Sesión de entrenamiento creada o modificada en la app.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id            id de la sesión
  * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
  * @param routineId     rutina desde la que se inició, opcional; solo se usa al crear la sesión

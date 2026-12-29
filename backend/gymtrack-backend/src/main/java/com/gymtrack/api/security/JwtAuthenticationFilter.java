@@ -23,6 +23,9 @@ import java.util.UUID;
  * Spring Security responde 401 en los endpoints protegidos.
  *
  * <p>No lleva {@code @Component}: se crea en SecurityConfig para que no se registre dos veces.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;

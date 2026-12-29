@@ -11,6 +11,9 @@ import java.util.UUID;
  * Métodos de ayuda para saber quién hace la petición y comprobar que los datos son suyos.
  *
  * <p>Solo tiene métodos estáticos, por eso el constructor es privado.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 public final class SecurityUtils {
     private SecurityUtils() {

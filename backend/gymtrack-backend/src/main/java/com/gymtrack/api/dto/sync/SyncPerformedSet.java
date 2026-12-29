@@ -12,6 +12,8 @@ import java.util.UUID;
 /**
  * Serie creada o modificada en la app.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param id            id de la serie
  * @param baseUpdatedAt {@code updatedAt} que tenía el dato cuando la app lo recibió; {@code null} si lo ha creado la app
  * @param sessionId     sesión a la que pertenece; solo se usa al crear la serie

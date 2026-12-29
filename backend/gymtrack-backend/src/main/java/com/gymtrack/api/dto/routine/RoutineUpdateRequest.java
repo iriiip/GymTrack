@@ -10,6 +10,8 @@ import java.util.UUID;
 /**
  * Datos para cambiar una rutina.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param name        nombre nuevo
  * @param description descripción nueva, opcional
  * @param exerciseIds lista completa de ejercicios, en orden; sin ella, la rutina se queda sin ejercicios

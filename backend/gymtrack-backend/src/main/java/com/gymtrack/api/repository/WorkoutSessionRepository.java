@@ -17,6 +17,9 @@ import java.util.UUID;
  * Acceso a la tabla {@code workout_sessions}.
  *
  * <p>Spring Data crea las consultas a partir del nombre de cada método.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Repository
 public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, UUID> {

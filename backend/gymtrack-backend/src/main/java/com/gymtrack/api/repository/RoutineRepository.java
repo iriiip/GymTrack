@@ -16,6 +16,9 @@ import java.util.UUID;
  * Acceso a la tabla {@code routines}.
  *
  * <p>Spring Data crea las consultas a partir del nombre de cada método.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @Repository
 public interface RoutineRepository extends JpaRepository<Routine, UUID> {

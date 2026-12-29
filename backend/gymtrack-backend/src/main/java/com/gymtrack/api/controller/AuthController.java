@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>Es público: es la única forma de conseguir el token que piden los demás endpoints.
  * La lógica está en {@link AuthService}.
+ *
+ * @author Usama Rajil
+ * @version 1.0.0
  */
 @RestController
 @RequestMapping("/api/auth")

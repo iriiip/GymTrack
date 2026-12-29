@@ -10,6 +10,8 @@ import java.time.Instant;
 /**
  * Datos para cambiar una sesión de entrenamiento.
  *
+ * @author Usama Rajil
+ * @version 1.0.0
  * @param startedAt  fecha y hora de inicio
  * @param finishedAt fecha y hora de fin; {@code null} si sigue en curso
  * @param notes      notas, opcionales
